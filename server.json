@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.konstantinbozukov/federal-register-mcp",
+  "title": "Federal Register MCP",
+  "description": "Read-only search and retrieval for FederalRegister.gov documents and agencies.",
+  "version": "0.1.0",
+  "websiteUrl": "https://github.com/konstantinbozukov/federal-register-mcp",
+  "repository": {
+    "url": "https://github.com/konstantinbozukov/federal-register-mcp",
+    "source": "github",
+    "id": "0"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://YOUR-WORKER.example.com/mcp"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+# Optional local overrides (copy to .dev.vars for wrangler dev).
+# This server needs no API keys.
+RATE_LIMIT_PER_MINUTE=60

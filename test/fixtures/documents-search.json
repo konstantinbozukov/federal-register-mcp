@@ -1,0 +1,17 @@
+{
+  "description": "Sample search",
+  "count": 2,
+  "total_pages": 2,
+  "results": [
+    {
+      "document_number": "2026-24126",
+      "title": "Example Rule",
+      "type": "Rule",
+      "abstract": "Short abstract.",
+      "agencies": [{ "name": "Environmental Protection Agency", "slug": "environmental-protection-agency" }],
+      "publication_date": "2026-11-28",
+      "html_url": "https://www.federalregister.gov/documents/2026/11/28/2026-24126",
+      "pdf_url": "https://www.govinfo.gov/content/pkg/FR-2026-11-28/pdf/2026-24126.pdf"
+    }
+  ]
+}
