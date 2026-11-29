@@ -1,0 +1,29 @@
+{
+  "count": 3,
+  "results": [
+    {
+      "id": 145,
+      "name": "Environmental Protection Agency",
+      "short_name": "EPA",
+      "slug": "environmental-protection-agency",
+      "url": "https://www.federalregister.gov/agencies/environmental-protection-agency",
+      "parent_id": null
+    },
+    {
+      "id": 188,
+      "name": "Federal Reserve System",
+      "short_name": null,
+      "slug": "federal-reserve-system",
+      "url": "https://www.federalregister.gov/agencies/federal-reserve-system",
+      "parent_id": null
+    },
+    {
+      "id": 999,
+      "name": "Office of Example",
+      "short_name": "OEX",
+      "slug": "office-of-example",
+      "url": "https://www.federalregister.gov/agencies/office-of-example",
+      "parent_id": null
+    }
+  ]
+}
