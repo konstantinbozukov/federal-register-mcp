@@ -50,6 +50,18 @@ function withNotes<T extends Record<string, unknown>>(payload: T): T & { notes: 
   return { ...payload, notes: DISCLAIMER_NOTES };
 }
 
+/** Build a cacheable copy whose headers can be mutated (Workers fetch clones are immutable). */
+export function withCacheControl(response: Response, ttlSeconds: number): Response {
+  const headers = new Headers(response.headers);
+  headers.set("Cache-Control", `public, max-age=${ttlSeconds}`);
+  return new Response(response.clone().body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
+
 export class FederalRegisterClient {
   readonly #fetch: FetchFn;
   readonly #cache?: CacheLike;
@@ -98,12 +110,10 @@ export class FederalRegisterClient {
         }
 
         if (this.#cache) {
-          const cacheResponse = response.clone();
-          cacheResponse.headers.set(
-            "Cache-Control",
-            `public, max-age=${ttlSeconds}`,
+          await this.#cache.put(
+            cacheRequestForUrl(url),
+            withCacheControl(response, ttlSeconds),
           );
-          await this.#cache.put(cacheRequestForUrl(url), cacheResponse);
         }
         return response;
       } catch (error) {
