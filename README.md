@@ -18,9 +18,9 @@ This server wraps a third-party public API. It is **not** intended for Claude Co
 
 ## Quickstart
 
-Remote MCP URL (placeholder until you deploy):
+Live demo (read-only) is at:
 
-`https://YOUR-WORKER.example.com/mcp`
+`https://federal-register-mcp.edge-report.workers.dev/mcp`
 
 ### Cursor
 
@@ -28,7 +28,7 @@ Remote MCP URL (placeholder until you deploy):
 {
   "mcpServers": {
     "federal-register": {
-      "url": "https://YOUR-WORKER.example.com/mcp"
+      "url": "https://federal-register-mcp.edge-report.workers.dev/mcp"
     }
   }
 }
@@ -41,7 +41,7 @@ Remote MCP URL (placeholder until you deploy):
   "mcpServers": {
     "federal-register": {
       "type": "http",
-      "url": "https://YOUR-WORKER.example.com/mcp"
+      "url": "https://federal-register-mcp.edge-report.workers.dev/mcp"
     }
   }
 }
