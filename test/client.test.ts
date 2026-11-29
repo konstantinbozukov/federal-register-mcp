@@ -76,6 +76,57 @@ describe("FederalRegisterClient", () => {
   });
 
 
+  it("parses official agencies.json as a top-level array and filters labor", async () => {
+    const official = [
+      {
+        id: 145,
+        name: "Environmental Protection Agency",
+        short_name: "EPA",
+        slug: "environmental-protection-agency",
+        agency_url: "https://www.federalregister.gov/agencies/environmental-protection-agency",
+        parent_id: null,
+      },
+      {
+        id: 202,
+        name: "Labor Department",
+        short_name: "DOL",
+        slug: "labor-department",
+        agency_url: "https://www.federalregister.gov/agencies/labor-department",
+        parent_id: null,
+      },
+      {
+        id: 203,
+        name: "National Labor Relations Board",
+        short_name: "NLRB",
+        slug: "national-labor-relations-board",
+        agency_url: "https://www.federalregister.gov/agencies/national-labor-relations-board",
+        parent_id: null,
+      },
+    ];
+    const fetchFn = async () =>
+      new Response(JSON.stringify(official), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    const client = new FederalRegisterClient({ fetchFn });
+    const result = await client.listAgencies("labor", 5);
+    expect(result.count).toBe(3);
+    expect(result.agencies).toHaveLength(2);
+    expect(result.agencies.map((a) => a.name)).toEqual([
+      "Labor Department",
+      "National Labor Relations Board",
+    ]);
+    expect(result.notes).toMatch(/not legal notice/i);
+  });
+
+  it("still accepts a wrapped { results } agencies payload", async () => {
+    const fetchFn = createMockFederalRegisterFetch();
+    const client = new FederalRegisterClient({ fetchFn });
+    const result = await client.listAgencies("environmental", 5);
+    expect(result.count).toBeGreaterThan(0);
+    expect(result.agencies.some((a) => String(a.name).includes("Environmental"))).toBe(true);
+  });
+
   it("copies immutable fetch headers onto a mutable cache Response", async () => {
     const src = makeImmutableHeadersResponse(
       new Response(JSON.stringify({ ok: true }), {
