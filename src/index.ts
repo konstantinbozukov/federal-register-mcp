@@ -1,4 +1,5 @@
 import { createMcpHandler } from "agents/mcp/server";
+import { boundGlobalFetch } from "./bound-fetch";
 import type { Env } from "./env";
 import { FederalRegisterClient } from "./federal-register/client";
 import { createFederalRegisterMcpServer } from "./mcp/server";
@@ -10,7 +11,7 @@ export function createServerFactory(client?: FederalRegisterClient) {
       client ??
       new FederalRegisterClient({
         cache: caches.default,
-        fetchFn: fetch,
+        fetchFn: boundGlobalFetch,
       });
     return createFederalRegisterMcpServer(upstream);
   };

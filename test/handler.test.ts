@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createFetchHandler, createServerFactory } from "../src/index";
-import { FederalRegisterClient } from "../src/federal-register/client";
+import { FederalRegisterClient, type FetchFn } from "../src/federal-register/client";
 import { resetMemoryRateLimitsForTests } from "../src/rate-limit";
 import {
   formatResultsTable,
@@ -131,3 +131,55 @@ async function localPost(
   });
   return handler(request, { RATE_LIMIT_PER_MINUTE: "1000" }, testExecutionContext);
 }
+function createWorkersStyleFetch(impl: FetchFn): FetchFn {
+  return function workersFetch(
+    this: unknown,
+    input: RequestInfo | URL,
+    init?: RequestInit,
+  ) {
+    // Workers throws when the extracted `fetch` is called with a non-global `this`
+    // (as happens with `this.#fetch(...)` if fetchFn was the bare fetch identifier).
+    if (this != null && this !== globalThis) {
+      throw new TypeError(
+        "Illegal invocation: function called with incorrect `this` reference.",
+      );
+    }
+    return impl(input, init);
+  };
+}
+
+describe("Workers fetch this-binding", () => {
+  beforeEach(() => {
+    resetMemoryRateLimitsForTests();
+    installWorkerGlobals();
+  });
+
+  it("reproduces illegal invocation when an unbound fetch is passed as fetchFn", async () => {
+    const workersFetch = createWorkersStyleFetch(createMockFederalRegisterFetch());
+    const client = new FederalRegisterClient({ fetchFn: workersFetch });
+    await expect(client.listAgencies(undefined, 1)).rejects.toThrow(/Illegal invocation/);
+  });
+
+  it("default factory binds global fetch so tool calls succeed", async () => {
+    vi.stubGlobal("fetch", createWorkersStyleFetch(createMockFederalRegisterFetch()));
+    const handler = createFetchHandler();
+    const post = await localPost(handler, {
+      jsonrpc: "2.0",
+      id: 11,
+      method: "tools/call",
+      params: {
+        name: "list_agencies",
+        arguments: { query: "environmental", limit: 3 },
+      },
+    });
+    const json = (await readMcpJson(post)) as {
+      result: { content: { text: string }[]; isError?: boolean };
+    };
+    expect(json.result.isError).not.toBe(true);
+    const payload = JSON.parse(json.result.content[0]?.text ?? "{}") as {
+      agencies?: unknown[];
+    };
+    expect(Array.isArray(payload.agencies)).toBe(true);
+    expect(payload.agencies?.length).toBeGreaterThan(0);
+  });
+});

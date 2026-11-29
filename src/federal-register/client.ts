@@ -1,3 +1,4 @@
+import { boundGlobalFetch } from "../bound-fetch";
 import {
   DISCLAIMER_NOTES,
   MAX_RESULT_WINDOW,
@@ -56,7 +57,7 @@ export class FederalRegisterClient {
   readonly #agenciesTtl: number;
 
   constructor(options: ClientOptions = {}) {
-    this.#fetch = options.fetchFn ?? fetch;
+    this.#fetch = options.fetchFn ?? boundGlobalFetch;
     this.#cache = options.cache;
     this.#searchTtl = options.searchCacheTtlSeconds ?? 300;
     this.#agenciesTtl = options.agenciesCacheTtlSeconds ?? 3600;
