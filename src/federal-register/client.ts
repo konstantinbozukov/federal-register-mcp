@@ -62,6 +62,19 @@ export function withCacheControl(response: Response, ttlSeconds: number): Respon
 }
 
 
+function agencyRows(body: unknown): Record<string, unknown>[] {
+  const rows = Array.isArray(body)
+    ? body
+    : body && typeof body === "object" && Array.isArray((body as { results?: unknown }).results)
+      ? ((body as { results: unknown[] }).results)
+      : [];
+  return rows.filter(
+    (row): row is Record<string, unknown> => !!row && typeof row === "object",
+  );
+}
+
+
+
 export class FederalRegisterClient {
   readonly #fetch: FetchFn;
   readonly #cache?: CacheLike;
@@ -169,12 +182,9 @@ export class FederalRegisterClient {
   async listAgencies(query: string | undefined, limit: number) {
     const url = buildAgenciesUrl();
     const response = await this.#cachedGet(url, this.#agenciesTtl);
-    const body = (await readJson(response)) as Record<string, unknown>;
-    const agencies = Array.isArray(body.results)
-      ? body.results.filter(
-          (row): row is Record<string, unknown> => !!row && typeof row === "object",
-        )
-      : [];
+    const body = await readJson(response);
+    // Official agencies.json is a top-level array; some wrappers use { results: [...] }.
+    const agencies = agencyRows(body);
 
     return withNotes({
       count: agencies.length,
